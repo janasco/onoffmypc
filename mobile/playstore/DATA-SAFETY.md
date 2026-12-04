@@ -38,6 +38,17 @@ Location · Financial info · Health & fitness · Messages · Photos/videos · A
 Files/docs · Calendar · Contacts · Web browsing history · Search history ·
 Installed apps · **Crash logs / Diagnostics / Analytics** (no such SDK) · **Ads** (none).
 
+## 3a. Location permissions / Play Minimum Scope Location
+The app does **not** request `ACCESS_FINE_LOCATION`,
+`ACCESS_COARSE_LOCATION`, or `ACCESS_BACKGROUND_LOCATION`; it has no map,
+geofence, nearby-device, or location-based feature. The source manifest,
+merged release manifest, and published `0.4.10`/27 APK were checked. Do not
+submit a Location Permissions declaration or request an extension, and do
+not add the location button. If Play Console presents a location action for
+this app, verify that the active artifact is versionCode 27 and run
+`node scripts/check-mobile-hardening.mjs` plus
+`aapt2 dump permissions` on the uploaded artifact before changing anything.
+
 ## 4. Security practices
 - **Is all user data encrypted in transit?** → **Yes.** All API traffic uses HTTPS/TLS; device links use WSS.
 - **Do you provide a way for users to request that their data be deleted?** → **Yes.** In-app: **Account → Delete account** permanently deletes the account and all associated devices, commands, telemetry, and push tokens. Give the deletion method/URL if asked (in-app account deletion; account page at `app.onoffmypc.com`).

@@ -74,6 +74,13 @@ pass from source inspection alone.
   adb shell dumpsys package com.onoffmypc.android | grep -E 'versionName|versionCode'
   ```
   Expected: app `0.4.10`/27 (or the build under test) and the intended API level.
+- [ ] **AND-A01 Confirm no location permissions are packaged.**
+  ```bash
+  aapt2 dump permissions android/app/build/outputs/apk/release/app-release.apk \
+    | grep -i LOCATION
+  ```
+  Expected: no output (and exit status 1 from grep). The app has no location
+  feature, so no Play Location Permissions declaration or extension applies.
 - [ ] **AND-02 Install and sign in with a test account.**
   ```bash
   adb install -r android/app/build/outputs/apk/debug/app-debug.apk

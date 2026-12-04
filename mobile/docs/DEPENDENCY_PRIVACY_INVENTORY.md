@@ -1,6 +1,6 @@
 # Mobile Dependency and Privacy Inventory
 
-Status: source inventory, 2026-11-24. This document describes what is present in
+Status: source inventory, reviewed 2026-12-04. This document describes what is present in
 `onoffmypc/mobile` at this revision. It is not a legal privacy notice and it is
 not a substitute for the production privacy policy.
 
@@ -12,11 +12,13 @@ as a server-side dependency.
 Method: reviewed the committed Gradle build/settings/properties files and version
 catalog, Android manifest and resource XML, iOS XcodeGen spec and entitlements,
 Kotlin/Swift networking and storage code, Play Store instructions, and the local
-release build artifacts that happen to be present in this workspace
-(`sdkDependencies.txt` and the merged release manifest). Those artifacts were not
-regenerated on this Linux host. No device, emulator, Android SDK, or Xcode
-toolchain was available, so runtime behavior is not claimed as verified here.
-The repeatable device checks live in [`ON_DEVICE_VALIDATION.md`](ON_DEVICE_VALIDATION.md).
+release build artifacts (`sdkDependencies.txt` and the merged release manifest).
+The Android SDK 36 toolchain is available; on 2026-12-04 the merged release
+manifest and the published 0.4.10 APK were regenerated/rechecked with `aapt2` for
+the Play Minimum Scope Location policy. No physical Android device, emulator, or
+Xcode toolchain was available, so runtime behavior is not claimed as verified
+here. The repeatable device checks live in
+[`ON_DEVICE_VALIDATION.md`](ON_DEVICE_VALIDATION.md).
 
 ## At a glance
 
@@ -138,7 +140,9 @@ Source manifest: `android/app/src/main/AndroidManifest.xml`.
 | `com.onoffmypc.android.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Merged/generated AndroidX permission | Protect dynamically registered receivers |
 
 The local merged release manifest artifact also confirms these permissions at
-`android/app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml`.
+`android/app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml`
+(the gate also accepts the older AGP path
+`merged_manifests/.../processReleaseManifest`).
 The hardening gate parses both `<uses-permission>` and
 `<uses-permission-sdk-23>` and checks that merged artifact when it is present.
 It also compares the merged permission set with the reviewed list above, so a

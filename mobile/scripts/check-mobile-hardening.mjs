@@ -150,6 +150,23 @@ function permissionNames(relative, manifest) {
   return [...new Set(names)].sort()
 }
 
+const forbiddenLocationPermissions = new Set([
+  'android.permission.ACCESS_FINE_LOCATION',
+  'android.permission.ACCESS_COARSE_LOCATION',
+  'android.permission.ACCESS_BACKGROUND_LOCATION',
+])
+
+function rejectLocationPermissions(relative, permissions) {
+  for (const name of permissions) {
+    if (forbiddenLocationPermissions.has(name)) {
+      failures.push(
+        `${relative}: ${name} is forbidden; OnOffMyPC has no location feature ` +
+          'and must not trigger Play location-permission review',
+      )
+    }
+  }
+}
+
 function collectExportedComponents(application) {
   if (!application) return []
   const components = []
@@ -330,6 +347,7 @@ if (parsedManifest) {
     'android.permission.INTERNET',
     'android.permission.POST_NOTIFICATIONS',
   ].sort()
+  rejectLocationPermissions(manifestPath, permissions)
   if (JSON.stringify(permissions) !== JSON.stringify(expectedPermissions)) {
     failures.push(
       `Android permissions changed: ${permissions.join(', ') || '(none)'}`,
@@ -389,10 +407,18 @@ if (!denylistFixturePasses(root)) {
 
 // Optional local build artifact: the merged release manifest adds transitive
 // permissions/components. It is not an APK and may be absent on a clean CI
-// checkout, so its absence is not a failure.
-const mergedManifestPath =
-  'android/app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml'
-if (existsSync(join(root, mergedManifestPath))) {
+// checkout, so its absence is not a failure. AGP has used both the singular
+// `merged_manifest/.../processReleaseMainManifest` and plural
+// `merged_manifests/.../processReleaseManifest` paths; accept either so a
+// toolchain upgrade cannot silently skip this check.
+const mergedManifestCandidates = [
+  'android/app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml',
+  'android/app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml',
+]
+const mergedManifestPath = mergedManifestCandidates.find((candidate) =>
+  existsSync(join(root, candidate)),
+)
+if (mergedManifestPath) {
   const merged = parseManifest(mergedManifestPath)
   if (merged) {
     const permissions = permissionNames(mergedManifestPath, merged.manifest)
@@ -404,6 +430,7 @@ if (existsSync(join(root, mergedManifestPath))) {
       'com.google.android.c2dm.permission.RECEIVE',
       'com.onoffmypc.android.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION',
     ].sort()
+    rejectLocationPermissions(mergedManifestPath, permissions)
     if (JSON.stringify(permissions) !== JSON.stringify(expectedMergedPermissions)) {
       failures.push(
         `merged release manifest permissions changed: ${permissions.join(', ') || '(none)'}`,
@@ -597,5 +624,5 @@ if (failures.length > 0) {
 console.log(
   `mobile hardening check passed (${sdkScan.files.length} Gradle sources` +
     `${sdkScan.resolvedScanned ? ' + resolved SDK list' : ''}; ` +
-    `merged manifest ${existsSync(join(root, mergedManifestPath)) ? 'checked' : 'not present'})`,
+    `merged manifest ${mergedManifestPath ? 'checked' : 'not present'})`,
 )

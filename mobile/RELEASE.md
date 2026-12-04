@@ -68,7 +68,16 @@ Run from `mobile/` unless noted.
    ```bash
    # targetSdk must meet Play's current requirement
    grep -E "targetSdkVersion|versionCode|versionName" \
-     app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml
+     app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml
+
+   # Source + merged release manifest invariants, including the exact
+   # permission set. Location permissions are explicitly rejected because
+   # OnOffMyPC has no location feature and must not enter Play location review.
+   (cd .. && node scripts/check-mobile-hardening.mjs)
+
+   # Confirm the packaged APK permission set as well:
+   "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump permissions \
+     app/build/outputs/apk/release/app-release.apk | grep -i LOCATION && exit 1 || true
 
    # upload certificate must match the Play upload key
    keytool -printcert -jarfile app/build/outputs/bundle/release/app-release.aab \
